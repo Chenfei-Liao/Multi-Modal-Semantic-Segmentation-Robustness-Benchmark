@@ -210,13 +210,73 @@ python val_mm_NM.py  --cfg configs/deliver_rgbdel.yaml --nm-levels low
 
 Each column ranks our own evaluations independently. EMM and RMM use average mIoU across modality combinations.
 
-| Rank | EMM | RMM &middot; 50% missing | NM &middot; Medium noise |
-| :---: | :--- | :--- | :--- |
-| 1 | **MAGIC &nbsp; 44.97** | **MAGIC++ &nbsp; 49.31** | **MAGIC++ &nbsp; 18.31** |
-| 2 | MAGIC++ &nbsp; 44.85 | StitchFusion &nbsp; 48.33 | StitchFusion &nbsp; 17.11 |
-| 3 | StitchFusion &nbsp; 41.98 | MAGIC &nbsp; 48.19 | CMNeXt &nbsp; 16.37 |
-| 4 | CMNeXt &nbsp; 37.90 | CMNeXt &nbsp; 47.49 | MAGIC &nbsp; 13.31 |
-| 5 | GeminiFusion &nbsp; 37.07 | GeminiFusion &nbsp; 42.41 | GeminiFusion &nbsp; 4.14 |
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2">Rank</th>
+      <th>EMM</th>
+      <th colspan="3">RMM &middot; Missing ratio</th>
+      <th colspan="3">NM &middot; Noise level</th>
+    </tr>
+    <tr>
+      <th>Avg</th>
+      <th>25%</th><th>50%</th><th>75%</th>
+      <th>Low</th><th>Mid</th><th>High</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th align="center">🥇</th>
+      <td align="center"><strong>MAGIC<br>44.97</strong></td>
+      <td align="center"><strong>MAGIC++<br>53.92</strong></td>
+      <td align="center"><strong>MAGIC++<br>49.31</strong></td>
+      <td align="center"><strong>MAGIC++<br>47.06</strong></td>
+      <td align="center"><strong>CMNeXt<br>35.23</strong></td>
+      <td align="center"><strong>MAGIC++<br>18.31</strong></td>
+      <td align="center"><strong>StitchFusion<br>9.25</strong></td>
+    </tr>
+    <tr>
+      <th align="center">🥈</th>
+      <td align="center">MAGIC++<br>44.85</td>
+      <td align="center">CMNeXt<br>53.61</td>
+      <td align="center">StitchFusion<br>48.33</td>
+      <td align="center">MAGIC<br>45.30</td>
+      <td align="center">MAGIC++<br>33.12</td>
+      <td align="center">StitchFusion<br>17.11</td>
+      <td align="center">MAGIC++<br>8.70</td>
+    </tr>
+    <tr>
+      <th align="center">🥉</th>
+      <td align="center">StitchFusion<br>41.98</td>
+      <td align="center">StitchFusion<br>53.10</td>
+      <td align="center">MAGIC<br>48.19</td>
+      <td align="center">StitchFusion<br>45.16</td>
+      <td align="center">StitchFusion<br>24.91</td>
+      <td align="center">CMNeXt<br>16.37</td>
+      <td align="center">MAGIC<br>3.98</td>
+    </tr>
+    <tr>
+      <th align="center">4</th>
+      <td align="center">CMNeXt<br>37.90</td>
+      <td align="center">MAGIC<br>51.61</td>
+      <td align="center">CMNeXt<br>47.49</td>
+      <td align="center">CMNeXt<br>42.17</td>
+      <td align="center">MAGIC<br>24.03</td>
+      <td align="center">MAGIC<br>13.31</td>
+      <td align="center">GeminiFusion<br>3.30</td>
+    </tr>
+    <tr>
+      <th align="center">5</th>
+      <td align="center">GeminiFusion<br>37.07</td>
+      <td align="center">GeminiFusion<br>49.74</td>
+      <td align="center">GeminiFusion<br>42.41</td>
+      <td align="center">GeminiFusion<br>39.78</td>
+      <td align="center">GeminiFusion<br>5.52</td>
+      <td align="center">GeminiFusion<br>4.14</td>
+      <td align="center">CMNeXt<br>2.31</td>
+    </tr>
+  </tbody>
+</table>
 
 ## 📈 Benchmark Results
 
