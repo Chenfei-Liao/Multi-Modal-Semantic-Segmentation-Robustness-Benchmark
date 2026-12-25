@@ -1,0 +1,10 @@
+This repository includes and modifies foundational semantic segmentation code
+(`semseg/`, `configs/`, and `tools/`) derived from DELIVER:
+https://github.com/jamycheung/DELIVER
+Copyright 2023 Jiaming Zhang, licensed under the Apache License 2.0.
+
+Modifications in MMSS-Bench:
+- Removed hard dependencies on `mmcv-full`, `timm`, and `fvcore` for out-of-the-box installation.
+- Extended `semseg/metrics.py` with `float64` confusion matrix accumulation and DDP `sync()` support.
+- Enhanced `semseg/utils/utils.py` with deterministic seed control.
+- Added the modular `mmss_bench/` robustness evaluation engine and unified CLI (`tools/evaluate.py`).

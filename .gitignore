@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data, checkpoints, and outputs
+data/
+checkpoints/
+output/
+results/
+mmss_bench_results/
+*.pth
+*.pt
+*.ckpt
+*.log
+
+# Environments & IDE
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

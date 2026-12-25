@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mmss-bench"
+version = "1.0.0"
+description = "Benchmarking Multi-modal Semantic Segmentation under Sensor Failures: Missing and Noisy Modality Robustness"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.8"
+authors = [
+    { name = "Chenfei Liao", email = "cliao127@connect.hkust-gz.edu.cn" },
+]
+dependencies = [
+    "torch>=1.13.0",
+    "torchvision>=0.14.0",
+    "numpy>=1.21.0",
+    "PyYAML>=6.0",
+    "tqdm>=4.64.0",
+    "tabulate>=0.8.10",
+    "einops>=0.6.0",
+    "Pillow>=9.0.0",
+]
+
+[project.scripts]
+mmss-bench = "mmss_bench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mmss_bench*", "semseg*"]
