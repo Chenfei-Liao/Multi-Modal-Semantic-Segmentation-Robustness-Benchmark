@@ -281,6 +281,13 @@ All benchmarked models use **MiT-B2** as the backbone on the **DELIVER** validat
 
 </details>
 
+## Works Using MMSS-Bench
+
+The following papers report results under all three MMSS-Bench scenarios (EMM, RMM, and NM):
+
+- **RobustSeg** (Tan et al., CVPR 2026): [Towards Robust Multi-Modal Semantic Segmentation with Teacher-Student Framework and Hybrid Prototype Distillation](https://openaccess.thecvf.com/content/CVPR2026/html/Tan_Towards_Robust_Multi-Modal_Semantic_Segmentation_with_Teacher-Student_Framework_and_Hybrid_CVPR_2026_paper.html). Table 1 covers DeLiVER, MUSES, and MCubeS. See also the [RMMSS preprint](https://arxiv.org/abs/2505.12861v2).
+- **EQUISeg** (Tan et al., arXiv 2025): [Robust Multimodal Semantic Segmentation with Balanced Modality Contributions](https://arxiv.org/html/2509.24505). Table 1 reports average and expected mIoU for EMM and RMM, plus results at two noise levels, on DeLiVER and MUSES.
+
 ## 📚 Citation
 
 If you find this benchmark or paper helpful, please consider citing our work:
