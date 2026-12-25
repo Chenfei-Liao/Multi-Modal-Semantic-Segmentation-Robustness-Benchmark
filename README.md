@@ -206,31 +206,24 @@ python val_mm_NM.py  --cfg configs/deliver_rgbdel.yaml --nm-levels low
 
 ## Leaderboard
 
-Ranked by **EMM mIoU (%)** on DELIVER with MiT-B2, higher is better. Results are from the linked papers, not a unified rerun. RMM and NM are shown for reference only.
+**DELIVER validation set** &middot; **MiT-B2** &middot; mIoU (%) &uarr;
 
-| Rank | Model | EMM | RMM | NM | Source |
-| ---: | :--- | ---: | ---: | ---: | :--- |
-| 1 | **RobustSeg** | **53.22** | 54.96 | 27.31 | [CVPR 2026, Table 1(b)][robustseg] |
-| 2 | AnySeg | 51.72 | 52.48 | 20.18 | [CVPR 2026, Table 1(b)][robustseg] |
-| 3 | EQUISeg | 48.22 | 50.96 | 19.13 (Mid) | [arXiv 2025, Table 1][equiseg] |
-| 4 | MAGIC | 44.97 | 48.19 | 13.31 (Mid) | [Original results](#-benchmark-results) |
-| 5 | MAGIC++ | 44.85 | 49.31 | 18.31 (Mid) | [Original results](#-benchmark-results) |
-| 6 | StitchFusion | 41.98 | 48.33 | 17.11 (Mid) | [Original results](#-benchmark-results) |
-| 7 | CMNeXt | 37.90 | 47.49 | 16.37 (Mid) | [Original results](#-benchmark-results) |
-| 8 | GeminiFusion | 37.07 | 42.41 | 4.14 (Mid) | [Original results](#-benchmark-results) |
+Each column ranks our own evaluations independently. EMM and RMM use average mIoU across modality combinations.
 
-The original rows use average EMM and RMM (*r* = 0.50). For later papers, we use the reported EMM and RMM scores, choosing Avg over expected mIoU when both are available. The cited tables do not specify every RMM ratio or NM severity. We omit their overall means because they average different metrics.
-
-[robustseg]: https://openaccess.thecvf.com/content/CVPR2026/html/Tan_Towards_Robust_Multi-Modal_Semantic_Segmentation_with_Teacher-Student_Framework_and_Hybrid_CVPR_2026_paper.html
-[equiseg]: https://arxiv.org/html/2509.24505
+| Rank | EMM | RMM &middot; 50% missing | NM &middot; Medium noise |
+| :---: | :--- | :--- | :--- |
+| 1 | **MAGIC &nbsp; 44.97** | **MAGIC++ &nbsp; 49.31** | **MAGIC++ &nbsp; 18.31** |
+| 2 | MAGIC++ &nbsp; 44.85 | StitchFusion &nbsp; 48.33 | StitchFusion &nbsp; 17.11 |
+| 3 | StitchFusion &nbsp; 41.98 | MAGIC &nbsp; 48.19 | CMNeXt &nbsp; 16.37 |
+| 4 | CMNeXt &nbsp; 37.90 | CMNeXt &nbsp; 47.49 | MAGIC &nbsp; 13.31 |
+| 5 | GeminiFusion &nbsp; 37.07 | GeminiFusion &nbsp; 42.41 | GeminiFusion &nbsp; 4.14 |
 
 ## 📈 Benchmark Results
 
-The tables below preserve the original MMSS-Bench paper results. See the [leaderboard](#leaderboard) for later work.
+Expand a scenario to see all settings from the original paper. **Bold** marks the best score for each setting.
 
-All benchmarked models use **MiT-B2** as the backbone on the **DELIVER** validation set. **Bold** indicates the best result in each column.
-
-### Entire-Missing Modality (EMM)
+<details>
+<summary><b>Entire-Missing Modality (EMM)</b></summary>
 
 | Model | mIoU<sup>Avg</sup><sub>EMM</sub> | mIoU<sup>E</sup><sub>EMM</sub> (*p* = 0.2) | mIoU<sup>E</sup><sub>EMM</sub> (*p* = 0.1) | mIoU<sup>E</sup><sub>EMM</sub> (*p* = 0.05) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -240,7 +233,10 @@ All benchmarked models use **MiT-B2** as the backbone on the **DELIVER** validat
 | MAGIC++ | 44.85 | **59.18** | **63.52** | 65.50 |
 | StitchFusion | 41.98 | 58.02 | 63.29 | **65.80** |
 
-### Random-Missing Modality (RMM)
+</details>
+
+<details>
+<summary><b>Random-Missing Modality (RMM)</b></summary>
 
 | Ratio *r* | Model | mIoU<sup>Avg</sup><sub>RMM</sub> | mIoU<sup>E</sup><sub>RMM</sub> (*p* = 0.2) | mIoU<sup>E</sup><sub>RMM</sub> (*p* = 0.1) | mIoU<sup>E</sup><sub>RMM</sub> (*p* = 0.05) |
 | :---: | :--- | :---: | :---: | :---: | :---: |
@@ -260,7 +256,10 @@ All benchmarked models use **MiT-B2** as the backbone on the **DELIVER** validat
 | **0.25** | MAGIC++ | **53.92** | 62.07 | 64.78 | 66.08 |
 | **0.25** | StitchFusion | 53.10 | **62.34** | **65.39** | **66.85** |
 
-### Noisy Modality (NM)
+</details>
+
+<details>
+<summary><b>Noisy Modality (NM)</b></summary>
 
 | Model | Low (`d=0.05, σ=0.1`) | Mid (`d=0.10, σ=0.2`) | High (`d=0.20, σ=0.5`) |
 | :--- | :---: | :---: | :---: |
@@ -304,6 +303,8 @@ All benchmarked models use **MiT-B2** as the backbone on the **DELIVER** validat
 
 </details>
 
+</details>
+
 ## Works Using MMSS-Bench
 
 The following papers report results under all three MMSS-Bench scenarios (EMM, RMM, and NM):
@@ -311,7 +312,7 @@ The following papers report results under all three MMSS-Bench scenarios (EMM, R
 - **RobustSeg** (Tan et al., CVPR 2026): [Towards Robust Multi-Modal Semantic Segmentation with Teacher-Student Framework and Hybrid Prototype Distillation](https://openaccess.thecvf.com/content/CVPR2026/html/Tan_Towards_Robust_Multi-Modal_Semantic_Segmentation_with_Teacher-Student_Framework_and_Hybrid_CVPR_2026_paper.html). Table 1 covers DeLiVER, MUSES, and MCubeS. See also the [RMMSS preprint](https://arxiv.org/abs/2505.12861v2).
 - **EQUISeg** (Tan et al., arXiv 2025): [Robust Multimodal Semantic Segmentation with Balanced Modality Contributions](https://arxiv.org/html/2509.24505). Table 1 reports average and expected mIoU for EMM and RMM, plus results at two noise levels, on DeLiVER and MUSES.
 
-[ReCoLaF (IEEE IV 2026)](https://hal.science/hal-05562018) cites MMSS-Bench for zero-filling missing sensor inputs on DeLiVER and MUSES. We do not rank it because we could not verify an equivalent EMM average.
+[ReCoLaF (IEEE IV 2026)](https://hal.science/hal-05562018) cites MMSS-Bench for zero-filling missing sensor inputs on DeLiVER and MUSES.
 
 ## 📚 Citation
 
