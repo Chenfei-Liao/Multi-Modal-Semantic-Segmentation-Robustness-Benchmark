@@ -1,44 +1,81 @@
-# <p align="center"><strong>Benchmarking Multi-modal Semantic Segmentation under Sensor Failures: Missing and Noisy Modality Robustness</strong></p>
-
 <div align="center">
-Chenfei Liao<sup>1,*</sup>, Kaiyu Lei<sup>2,*</sup>, Xu Zheng<sup>1,3</sup> (Project lead), Junha Moon<sup>1</sup>, Zhixiong Wang<sup>1</sup>,
 
-Yixuan Wang<sup>1</sup>, Danda Pani Paudel<sup>3</sup>, Luc Van Gool<sup>3</sup>, Xuming Hu<sup>1,4</sup> (Corresponding author)
+<h1>Benchmarking Multi-modal Semantic Segmentation under Sensor Failures:<br>Missing and Noisy Modality Robustness</h1>
 
-<sup>1</sup>HKUST(GZ), <sup>2</sup>XJTU, <sup>3</sup>INSAIT, Sofia University “St. Kliment Ohridski”, <sup>4</sup>CSE, HKUST
+<p>
+  <strong>Chenfei Liao</strong><sup>1,*</sup>,
+  <strong>Kaiyu Lei</strong><sup>2,*</sup>,
+  <strong>Xu Zheng</strong><sup>1,3,&dagger;</sup>,
+  <strong>Junha Moon</strong><sup>1</sup>,
+  <strong>Zhixiong Wang</strong><sup>1</sup>,<br>
+  <strong>Yixuan Wang</strong><sup>1</sup>,
+  <strong>Danda Pani Paudel</strong><sup>3</sup>,
+  <strong>Luc Van Gool</strong><sup>3</sup>,
+  <strong>Xuming Hu</strong><sup>1,4,&ddagger;</sup>
+</p>
 
-[![arXiv](https://img.shields.io/badge/arXiv-2503.18445-brown?style=flat-square)](https://arxiv.org/abs/2503.18445)
-[![CVPRW 2025](https://img.shields.io/badge/CVPRW%202025-Best%20Paper%20Award-gold?style=flat-square)](https://openaccess.thecvf.com/content/CVPR2025W/TMM-OpenWorld/html/Liao_Benchmarking_Multi-modal_Semantic_Segmentation_under_Sensor_Failures_Missing_and_Noisy_CVPRW_2025_paper.html)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square)](LICENSE)
+<p>
+  <sup>1</sup>HKUST(GZ) &nbsp;&middot;&nbsp;
+  <sup>2</sup>XJTU &nbsp;&middot;&nbsp;
+  <sup>3</sup>INSAIT, Sofia University &ldquo;St. Kliment Ohridski&rdquo; &nbsp;&middot;&nbsp;
+  <sup>4</sup>CSE, HKUST<br>
+  <sub><sup>*</sup>Equal contribution &nbsp;&middot;&nbsp; <sup>&dagger;</sup>Project lead &nbsp;&middot;&nbsp; <sup>&ddagger;</sup>Corresponding author</sub>
+</p>
+
+<p>
+  <a href="https://arxiv.org/abs/2503.18445"><img src="https://img.shields.io/badge/arXiv-2503.18445-b31b1b?style=for-the-badge&logo=arxiv&logoColor=white" alt="arXiv"></a>
+  <a href="https://openaccess.thecvf.com/content/CVPR2025W/TMM-OpenWorld/html/Liao_Benchmarking_Multi-modal_Semantic_Segmentation_under_Sensor_Failures_Missing_and_Noisy_CVPRW_2025_paper.html"><img src="https://img.shields.io/badge/CVPRW%202025-Best%20Paper%20Award-D4AF37?style=for-the-badge" alt="CVPRW 2025 Best Paper Award"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-2F6DB5?style=for-the-badge" alt="License"></a>
+</p>
+
+<p>
+  <a href="#-news">News</a> &nbsp;|&nbsp;
+  <a href="#-overview">Overview</a> &nbsp;|&nbsp;
+  <a href="#-quick-start">Quick Start</a> &nbsp;|&nbsp;
+  <a href="#-benchmark-results">Benchmark Results</a> &nbsp;|&nbsp;
+  <a href="#-citation">Citation</a>
+</p>
 
 </div>
 
-## Abstract
+<p align="center">
+  <img src="Framework.png" alt="MMSS-Bench Framework" width="92%">
+</p>
 
-Multi-modal semantic segmentation (MMSS) addresses the limitations of single-modality data by integrating complementary information across modalities.
-Despite notable progress, a significant gap persists between research and real-world deployment due to variability and uncertainty in multi-modal data quality.
-Robustness has thus become essential for practical MMSS applications. However, the absence of standardized benchmarks for evaluating robustness hinders further advancement.
-To address this, we first survey existing MMSS literature and categorize representative methods to provide a structured overview.
-We then introduce a robustness benchmark that evaluates MMSS models under three scenarios: **Entire-Missing Modality (EMM)**, **Random-Missing Modality (RMM)**, and **Noisy Modality (NM)**.
-From a probabilistic standpoint, we model modality failure under two conditions: (1) all damaged combinations are equally probable; (2) each modality fails independently following a Bernoulli distribution.
-Based on these, we propose four metrics—mIoU<sup>Avg</sup><sub>EMM</sub>, mIoU<sup>E</sup><sub>EMM</sub>, mIoU<sup>Avg</sup><sub>RMM</sub>, and mIoU<sup>E</sup><sub>RMM</sub>—to assess model robustness under EMM and RMM.
-This work provides the first dedicated benchmark for MMSS robustness, offering new insights and tools to advance the field.
+> [!TIP]
+> **Standalone & Out-of-the-Box**: This repository embeds the full `semseg/` framework from [DELIVER](https://github.com/jamycheung/DELIVER) (with hard dependencies on `mmcv-full`, `timm`, and `fvcore` removed), paired with a unified evaluation CLI (`tools/evaluate.py`), deterministic seeding, multi-GPU DDP support, and automatic Markdown/CSV/JSON report exports.
 
----
+## 🔥 News
 
-## News
+- **[2026/12/25]** Long time no see! We updated this repository into an **out-of-the-box standalone benchmark** by fully integrating the [DELIVER](https://github.com/jamycheung/DELIVER) framework (`semseg/`) — no external repo cloning or manual file replacement required! Added a unified CLI (`tools/evaluate.py`), modular robustness engine (`mmss_bench/`), deterministic seeding, multi-GPU DDP evaluation, and automatic Markdown/CSV/JSON report exports. Thanks to Gemini Neon!
+- **[2025/06/16]** 🏆 Our paper won the **Best Paper Award** (Top 1) at CVPR 2025 Workshop: TMM-OpenWorld!
+- **[2025/04/09]** 🎉 Selected as an **Oral** presentation (Top 6 papers)!
+- **[2025/04/03]** Paper accepted to **CVPR 2025 Workshop: TMM-OpenWorld**.
+- **[2025/03/25]** Paper released on [arXiv](https://arxiv.org/abs/2503.18445) alongside the initial codebase.
 
-- 🚩 **2026/12/25** Long time no see! We have updated this repository into an **out-of-the-box standalone benchmark** by fully integrating the [DELIVER](https://github.com/jamycheung/DELIVER) framework (`semseg/`) — no external repo cloning or manual file replacement required! We also added a unified CLI (`tools/evaluate.py`), modular robustness engine (`mmss_bench/`), deterministic seeding, multi-GPU DDP evaluation, and automatic Markdown/CSV/JSON report exports. Thanks to Gemini Neon!
-- 🚩 **2025/6/16** Our paper won the **Best Paper Award** (Top 1 paper) at CVPR 2025 Workshop: TMM-OpenWorld!
-- 🚩 **2025/4/9** Our paper was selected as **Oral** (Top 6 papers)!
-- 🚩 **2025/4/3** Our paper was accepted by CVPR 2025 Workshop: TMM-OpenWorld!
-- 🚩 **2025/3/25** Paper released on [arXiv](https://arxiv.org/abs/2503.18445) and initial code released.
+## 📖 Overview
 
----
+Multi-modal semantic segmentation (MMSS) overcomes the limitations of single-modality perception by fusing complementary sensor signals. However, real-world deployment faces severe sensor degradation, missing modalities, and noise.
 
-## Quick Start (Out-of-the-Box)
+**MMSS-Bench** provides a standardized benchmark to evaluate MMSS robustness across three failure scenarios:
 
-This repository is now **self-contained** with the embedded `semseg/` framework (derived from [DELIVER](https://github.com/jamycheung/DELIVER), with hard dependencies on `mmcv-full` / `timm` / `fvcore` removed), a modular robustness engine (`mmss_bench/`), a unified CLI (`tools/evaluate.py`), deterministic seeding, and multi-GPU DDP support.
+| Scenario | Abbreviation | Description | Metrics |
+| :--- | :---: | :--- | :--- |
+| **Entire-Missing Modality** | `EMM` | Complete dropout of one or more sensor modalities across all $2^N - 1$ non-empty combinations | $\text{mIoU}^{\text{Avg}}_{\text{EMM}}$, $\text{mIoU}^{\text{E}}_{\text{EMM}}(p)$ |
+| **Random-Missing Modality** | `RMM` | Random pixel-level dropout at ratios $r \in \{0.75, 0.50, 0.25\}$ across missing combinations | $\text{mIoU}^{\text{Avg}}_{\text{RMM}}$, $\text{mIoU}^{\text{E}}_{\text{RMM}}(p)$ |
+| **Noisy Modality** | `NM` | Salt-and-pepper noise (all modalities) + Gaussian noise (non-event modalities) at `low` / `mid` / `high` levels | $\text{mIoU}_{\text{NM}}$ |
+
+We model modality failure probabilistically under two conditions: (1) **uniform probability** across damaged combinations ($\text{mIoU}^{\text{Avg}}$), and (2) **independent Bernoulli failure** per modality with probability $p$ ($\text{mIoU}^{\text{E}}$).
+
+<details>
+<summary><b>📊 Evolution of Multi-Modal Semantic Segmentation Methods</b></summary>
+<br>
+<p align="center">
+  <img src="Works.png" alt="History of MMSS Methods" width="460">
+</p>
+</details>
+
+## 🚀 Quick Start
 
 ### 1. Installation
 
@@ -46,36 +83,35 @@ This repository is now **self-contained** with the embedded `semseg/` framework 
 git clone https://github.com/Chenfei-Liao/Multi-Modal-Semantic-Segmentation-Robustness-Benchmark.git
 cd Multi-Modal-Semantic-Segmentation-Robustness-Benchmark
 
-# Option A: Conda
+# Option A: Conda (recommended)
 conda env create -f environment.yaml
 conda activate mmss-bench
 
 # Option B: pip (install PyTorch matching your CUDA version first if needed)
 pip install -r requirements.txt
 
-# Optional: install as an editable package to unlock the `mmss-bench` CLI command
+# Optional: install as an editable package to enable the `mmss-bench` command
 pip install -e . --no-deps
 ```
 
 ### 2. Data & Checkpoint Preparation
 
-Prepare the [DELIVER](https://github.com/jamycheung/DELIVER) dataset (or KITTI-360 / NYU / MFNet / UrbanLF / MCubeS) and model checkpoint, then update `DATASET.ROOT` and `EVAL.MODEL_PATH` in `configs/deliver_rgbdel.yaml` (or pass `--data-root` and `--model-path` directly on the CLI):
+Prepare the [DELIVER](https://github.com/jamycheung/DELIVER) dataset (or KITTI-360 / NYU / MFNet / UrbanLF / MCubeS) and model weights, then either update `configs/deliver_rgbdel.yaml` or pass `--data-root` and `--model-path` directly via CLI:
 
 ```text
 data/DELIVER/
 ├── img/
-├── hha/       # HHA-encoded depth maps
+├── hha/        # HHA-encoded depth maps
 ├── event/
 ├── lidar/
 └── semantic/
 ```
 
-### 3. Unified Evaluation CLI
+### 3. Run Evaluation
 
-Run **EMM**, **RMM**, and **NM** in a single command, with automatic **Markdown / CSV / JSON** report generation:
+Evaluate **EMM**, **RMM**, and **NM** in a single command with automatic **Markdown / CSV / JSON** report generation:
 
 ```bash
-# Run full benchmark (EMM + RMM + NM)
 python tools/evaluate.py \
   --cfg configs/deliver_rgbdel.yaml \
   --model-path output/DELIVER/cmnext_b2_deliver_rgbdel.pth \
@@ -85,9 +121,15 @@ python tools/evaluate.py \
   --output-dir results/cmnext_b2
 ```
 
-#### Individual Scenarios & Custom Hyperparameters
+<details>
+<summary><b>⚙️ Advanced Usage: Single Scenarios, Custom Subsets, Multi-GPU DDP & Legacy Scripts</b></summary>
+
+#### Individual Scenarios & Custom Parameters
 
 ```bash
+# Clean baseline only
+python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode clean
+
 # EMM only (with custom Bernoulli failure probabilities p)
 python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode emm --failure-probs 0.2 0.1 0.05
 
@@ -97,7 +139,7 @@ python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode rmm --rmm-rati
 # NM only (low / mid / high noise levels)
 python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode nm --nm-levels low mid high
 
-# Evaluate specific DELIVER weather / corner cases
+# Specific DELIVER weather / corner cases
 python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode emm --cases cloud fog night rain sun
 
 # Custom modality subset
@@ -114,11 +156,11 @@ torchrun --nproc_per_node=4 tools/evaluate.py \
   --seed 3407
 ```
 
-DDP is auto-detected under `torchrun` / SLURM, uses `DistributedSampler`, assigns rank- and batch-indexed deterministic perturbation seeds, and synchronizes the confusion matrix across all ranks via `all_reduce`.
+DDP is auto-detected under `torchrun` / SLURM, uses `DistributedSampler`, assigns rank- and batch-indexed deterministic perturbation seeds, and synchronizes confusion matrices via `all_reduce`.
 
-#### Backward-Compatible Scripts
+#### Backward-Compatible Entrypoints
 
-The original entrypoints remain fully functional and support all CLI flags above:
+The original validation scripts remain fully supported and accept all unified CLI flags:
 
 ```bash
 python val_mm_EMM.py --cfg configs/deliver_rgbdel.yaml
@@ -126,7 +168,10 @@ python val_mm_RMM.py --cfg configs/deliver_rgbdel.yaml --rmm-ratios 0.25
 python val_mm_NM.py  --cfg configs/deliver_rgbdel.yaml --nm-levels low
 ```
 
-### 4. Repository Layout
+</details>
+
+<details>
+<summary><b>📁 Repository Structure</b></summary>
 
 ```text
 .
@@ -151,72 +196,57 @@ python val_mm_NM.py  --cfg configs/deliver_rgbdel.yaml --nm-levels low
 └── pyproject.toml          # Editable package & `mmss-bench` console script config
 ```
 
----
+</details>
 
-## Framework
+## 📈 Benchmark Results
 
-<div align="center">
-    <img src="Framework.png" alt="Benchmark Framework" width="800"/>
-</div>
+All benchmarked models use **MiT-B2** as the backbone on the **DELIVER** validation set. **Bold** indicates the best result in each column.
 
----
+### Entire-Missing Modality (EMM)
 
-## Related Work
-
-### History of MMSS Methods
-
-<div align="center">
-    <img src="Works.png" alt="History of MMSS Methods" width="300"/>
-</div>
-
----
-
-## Benchmark Results
-
-### EMM Evaluation Results
-
-| Model | mIoU<sup>Avg</sup><sub>EMM</sub> | mIoU<sup>E</sup><sub>EMM</sub> (p=0.2) | mIoU<sup>E</sup><sub>EMM</sub> (p=0.1) | mIoU<sup>E</sup><sub>EMM</sub> (p=0.05) |
-|-------|----------------------------------|----------------------------------------|----------------------------------------|-----------------------------------------|
+| Model | $\text{mIoU}^{\text{Avg}}_{\text{EMM}}$ | $\text{mIoU}^{\text{E}}_{\text{EMM}}$ ($p=0.2$) | $\text{mIoU}^{\text{E}}_{\text{EMM}}$ ($p=0.1$) | $\text{mIoU}^{\text{E}}_{\text{EMM}}$ ($p=0.05$) |
+| :--- | :---: | :---: | :---: | :---: |
 | CMNeXt | 37.90 | 54.46 | 60.41 | 63.38 |
 | GeminiFusion | 37.07 | 54.33 | 60.62 | 63.77 |
-| MAGIC | 44.97 | 58.66 | 62.68 | 64.47 |
-| MAGIC++ | 44.85 | 59.18 | 63.52 | 65.50 |
-| StitchFusion | 41.98 | 58.02 | 63.29 | 65.80 |
+| MAGIC | **44.97** | 58.66 | 62.68 | 64.47 |
+| MAGIC++ | 44.85 | **59.18** | **63.52** | 65.50 |
+| StitchFusion | 41.98 | 58.02 | 63.29 | **65.80** |
 
-### RMM Evaluation Results (r=0.75)
+### Random-Missing Modality (RMM)
 
-| Model | mIoU<sup>Avg</sup><sub>RMM</sub> | mIoU<sup>E</sup><sub>RMM</sub> (p=0.2) | mIoU<sup>E</sup><sub>RMM</sub> (p=0.1) | mIoU<sup>E</sup><sub>RMM</sub> (p=0.05) |
-|-------|----------------------------------|----------------------------------------|----------------------------------------|-----------------------------------------|
-| CMNeXt | 42.17 | 56.66 | 61.60 | 63.99 |
-| GeminiFusion | 39.78 | 55.88 | 61.47 | 64.22 |
-| MAGIC | 45.30 | 58.77 | 62.72 | 64.49 |
-| MAGIC++ | 47.06 | 59.81 | 63.78 | 65.62 |
-| StitchFusion | 45.16 | 59.44 | 64.02 | 66.17 |
+| Ratio $r$ | Model | $\text{mIoU}^{\text{Avg}}_{\text{RMM}}$ | $\text{mIoU}^{\text{E}}_{\text{RMM}}$ ($p=0.2$) | $\text{mIoU}^{\text{E}}_{\text{RMM}}$ ($p=0.1$) | $\text{mIoU}^{\text{E}}_{\text{RMM}}$ ($p=0.05$) |
+| :---: | :--- | :---: | :---: | :---: | :---: |
+| **0.75** | CMNeXt | 42.17 | 56.66 | 61.60 | 63.99 |
+| **0.75** | GeminiFusion | 39.78 | 55.88 | 61.47 | 64.22 |
+| **0.75** | MAGIC | 45.30 | 58.77 | 62.72 | 64.49 |
+| **0.75** | MAGIC++ | **47.06** | **59.81** | 63.78 | 65.62 |
+| **0.75** | StitchFusion | 45.16 | 59.44 | **64.02** | **66.17** |
+| **0.50** | CMNeXt | 47.49 | 58.85 | 62.68 | 64.53 |
+| **0.50** | GeminiFusion | 42.41 | 57.30 | 62.25 | 64.62 |
+| **0.50** | MAGIC | 48.19 | 59.53 | 63.01 | 64.61 |
+| **0.50** | MAGIC++ | **49.31** | 60.50 | 64.07 | 65.75 |
+| **0.50** | StitchFusion | 48.33 | **60.58** | **64.53** | **66.41** |
+| **0.25** | CMNeXt | 53.61 | 61.28 | 63.86 | 65.11 |
+| **0.25** | GeminiFusion | 49.74 | 60.55 | 63.91 | 65.46 |
+| **0.25** | MAGIC | 51.61 | 60.46 | 60.37 | 64.76 |
+| **0.25** | MAGIC++ | **53.92** | 62.07 | 64.78 | 66.08 |
+| **0.25** | StitchFusion | 53.10 | **62.34** | **65.39** | **66.85** |
 
-### RMM Evaluation Results (r=0.5)
+### Noisy Modality (NM)
 
-| Model | mIoU<sup>Avg</sup><sub>RMM</sub> | mIoU<sup>E</sup><sub>RMM</sub> (p=0.2) | mIoU<sup>E</sup><sub>RMM</sub> (p=0.1) | mIoU<sup>E</sup><sub>RMM</sub> (p=0.05) |
-|-------|----------------------------------|----------------------------------------|----------------------------------------|-----------------------------------------|
-| CMNeXt | 47.49 | 58.85 | 62.68 | 64.53 |
-| GeminiFusion | 42.41 | 57.30 | 62.25 | 64.62 |
-| MAGIC | 48.19 | 59.53 | 63.01 | 64.61 |
-| MAGIC++ | 49.31 | 60.50 | 64.07 | 65.75 |
-| StitchFusion | 48.33 | 60.58 | 64.53 | 66.41 |
+| Model | Low (`d=0.05, σ=0.1`) | Mid (`d=0.10, σ=0.2`) | High (`d=0.20, σ=0.5`) |
+| :--- | :---: | :---: | :---: |
+| CMNeXt | **35.23** | 16.37 | 2.31 |
+| GeminiFusion | 5.52 | 4.14 | 3.30 |
+| MAGIC | 24.03 | 13.31 | 3.98 |
+| MAGIC++ | 33.12 | **18.31** | 8.70 |
+| StitchFusion | 24.91 | 17.11 | **9.25** |
 
-### RMM Evaluation Results (r=0.25)
+<details>
+<summary><b>📋 Per-Class NM Breakdown (25 DELIVER Classes)</b></summary>
 
-| Model | mIoU<sup>Avg</sup><sub>RMM</sub> | mIoU<sup>E</sup><sub>RMM</sub> (p=0.2) | mIoU<sup>E</sup><sub>RMM</sub> (p=0.1) | mIoU<sup>E</sup><sub>RMM</sub> (p=0.05) |
-|-------|----------------------------------|----------------------------------------|----------------------------------------|-----------------------------------------|
-| CMNeXt | 53.61 | 61.28 | 63.86 | 65.11 |
-| GeminiFusion | 49.74 | 60.55 | 63.91 | 65.46 |
-| MAGIC | 51.61 | 60.46 | 60.37 | 64.76 |
-| MAGIC++ | 53.92 | 62.07 | 64.78 | 66.08 |
-| StitchFusion | 53.10 | 62.34 | 65.39 | 66.85 |
-
-### NM Evaluation Results
-
-| **Class** | **CMNeXt** Low | **CMNeXt** Mid. | **CMNeXt** High | **GeminiFusion** Low | **GeminiFusion** Mid. | **GeminiFusion** High | **MAGIC** Low | **MAGIC** Mid. | **MAGIC** High | **MAGIC++** Low | **MAGIC++** Mid. | **MAGIC++** High | **StitchFusion** Low | **StitchFusion** Mid. | **StitchFusion** High |
-|-----------|---------------|------|------|----------------------|------|------|---------------|------|------|-----------------|------|------|----------------------|------|------|
+| Class | CMNeXt Low | CMNeXt Mid | CMNeXt High | GeminiFusion Low | GeminiFusion Mid | GeminiFusion High | MAGIC Low | MAGIC Mid | MAGIC High | MAGIC++ Low | MAGIC++ Mid | MAGIC++ High | StitchFusion Low | StitchFusion Mid | StitchFusion High |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Building | 54.46 | 6.39 | 0 | 0 | 0 | 0 | 45.88 | 28.22 | 9.58 | 59.04 | 41.54 | 16.42 | 51.72 | 26.35 | 3.84 |
 | Fence | 12.11 | 4.88 | 1.27 | 0.21 | 0 | 0 | 13.60 | 4.55 | 0.03 | 5.85 | 1.53 | 0.75 | 12.48 | 7.90 | 1.91 |
 | Other | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -228,7 +258,7 @@ python val_mm_NM.py  --cfg configs/deliver_rgbdel.yaml --nm-levels low
 | Vegetation | 34.46 | 10.34 | 5.60 | 8.96 | 8.27 | 7.48 | 16.91 | 12.77 | 1.21 | 31.23 | 9.89 | 10.73 | 43.20 | 32.35 | 16.84 |
 | Cars | 51.99 | 26.13 | 0.14 | 0.04 | 0 | 0 | 48.73 | 31.42 | 1.00 | 53.99 | 26.65 | 14.37 | 41.69 | 31.69 | 21.36 |
 | Wall | 4.72 | 0.15 | 0.01 | 0 | 0 | 0 | 21.49 | 8.69 | 0.25 | 21.52 | 7.54 | 1.00 | 10.83 | 4.80 | 2.42 |
-| Trafficsign | 27.39 | 6.22 | 0.04 | 0.01 | 0 | 0 | 9.94 | 5.90 | 2.31 | 15.88 | 6.84 | 0.60 | 10.31 | 4.33 | 0.70 |
+| TrafficSign | 27.39 | 6.22 | 0.04 | 0.01 | 0 | 0 | 9.94 | 5.90 | 2.31 | 15.88 | 6.84 | 0.60 | 10.31 | 4.33 | 0.70 |
 | Sky | 95.43 | 47.66 | 7.81 | 97.65 | 94.17 | 74.96 | 41.01 | 17.97 | 10.22 | 75.31 | 9.84 | 1.18 | 89.21 | 76.61 | 40.11 |
 | Ground | 2.17 | 0.39 | 0 | 0 | 0 | 0 | 1.75 | 0.80 | 0.00 | 0.64 | 1.21 | 0.69 | 0.74 | 0.76 | 0.21 |
 | Bridge | 4.03 | 0.23 | 0 | 0 | 0 | 0 | 10.24 | 2.37 | 0.01 | 36.19 | 24.40 | 1.70 | 11.07 | 2.50 | 2.15 |
@@ -242,13 +272,13 @@ python val_mm_NM.py  --cfg configs/deliver_rgbdel.yaml --nm-levels low
 | TwoWheeler | 17.54 | 5.40 | 0 | 0 | 0 | 0 | 17.22 | 5.93 | 0 | 14.00 | 6.86 | 2.16 | 16.78 | 10.82 | 1.49 |
 | Bus | 60.42 | 32.25 | 0.39 | 0.18 | 0 | 0 | 37.79 | 28.11 | 5.93 | 53.28 | 31.44 | 20.52 | 36.69 | 38.30 | 38.37 |
 | Truck | 72.42 | 49.64 | 10.45 | 1.49 | 0 | 0 | 56.60 | 27.94 | 0.30 | 59.52 | 29.19 | 11.01 | 8.20 | 4.76 | 3.40 |
-| **mIoU<sub>NM</sub>** | **35.23** | **16.37** | **2.31** | **5.52** | **4.14** | **3.30** | **24.03** | **13.31** | **3.98** | **33.12** | **18.31** | **8.70** | **24.91** | **17.11** | **9.25** |
+| **mIoU** | **35.23** | **16.37** | **2.31** | **5.52** | **4.14** | **3.30** | **24.03** | **13.31** | **3.98** | **33.12** | **18.31** | **8.70** | **24.91** | **17.11** | **9.25** |
 
----
+</details>
 
-## Citation
+## 📚 Citation
 
-If you find this project helpful, please consider citing our paper:
+If you find this benchmark or paper helpful, please consider citing our work:
 
 ```bibtex
 @inproceedings{liao2025benchmarking,
@@ -260,17 +290,17 @@ If you find this project helpful, please consider citing our paper:
 }
 ```
 
-## Contact & Acknowledgements
+## 🙏 Contact & Acknowledgements
 
-- 📧 Contact: `lcfgreat624@gmail.com`, `cliao127@connect.hkust-gz.edu.cn`
-- Built upon [DELIVER](https://github.com/jamycheung/DELIVER) (Apache-2.0 License).
+- **Contact**: `lcfgreat624@gmail.com` / `cliao127@connect.hkust-gz.edu.cn`
+- **Acknowledgements**: Built upon [DELIVER](https://github.com/jamycheung/DELIVER) (Apache-2.0 License).
 
-## Star History
+## ⭐ Star History
 
 <a href="https://www.star-history.com/#Chenfei-Liao/Multi-Modal-Semantic-Segmentation-Robustness-Benchmark&type=date&logscale&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Chenfei-Liao/Multi-Modal-Semantic-Segmentation-Robustness-Benchmark&type=date&theme=dark&logscale&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Chenfei-Liao/Multi-Modal-Semantic-Segmentation-Robustness-Benchmark&type=date&theme=light&logscale&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Chenfei-Liao/Multi-Modal-Semantic-Segmentation-Robustness-Benchmark&type=date&logscale&legend=top-left" />
- </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Chenfei-Liao/Multi-Modal-Semantic-Segmentation-Robustness-Benchmark&type=date&theme=dark&logscale&legend=top-left" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Chenfei-Liao/Multi-Modal-Semantic-Segmentation-Robustness-Benchmark&type=date&theme=light&logscale&legend=top-left" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Chenfei-Liao/Multi-Modal-Semantic-Segmentation-Robustness-Benchmark&type=date&logscale&legend=top-left" />
+  </picture>
 </a>
