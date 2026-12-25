@@ -32,6 +32,7 @@
   <a href="#-news">News</a> &nbsp;|&nbsp;
   <a href="#-overview">Overview</a> &nbsp;|&nbsp;
   <a href="#-quick-start">Quick Start</a> &nbsp;|&nbsp;
+  <a href="#leaderboard">Leaderboard</a> &nbsp;|&nbsp;
   <a href="#-benchmark-results">Benchmark Results</a> &nbsp;|&nbsp;
   <a href="#-citation">Citation</a>
 </p>
@@ -203,7 +204,29 @@ python val_mm_NM.py  --cfg configs/deliver_rgbdel.yaml --nm-levels low
 
 </details>
 
+## Leaderboard
+
+Ranked by **EMM mIoU (%)** on DELIVER with MiT-B2, higher is better. Results are from the linked papers, not a unified rerun. RMM and NM are shown for reference only.
+
+| Rank | Model | EMM | RMM | NM | Source |
+| ---: | :--- | ---: | ---: | ---: | :--- |
+| 1 | **RobustSeg** | **53.22** | 54.96 | 27.31 | [CVPR 2026, Table 1(b)][robustseg] |
+| 2 | AnySeg | 51.72 | 52.48 | 20.18 | [CVPR 2026, Table 1(b)][robustseg] |
+| 3 | EQUISeg | 48.22 | 50.96 | 19.13 (Mid) | [arXiv 2025, Table 1][equiseg] |
+| 4 | MAGIC | 44.97 | 48.19 | 13.31 (Mid) | [Original results](#-benchmark-results) |
+| 5 | MAGIC++ | 44.85 | 49.31 | 18.31 (Mid) | [Original results](#-benchmark-results) |
+| 6 | StitchFusion | 41.98 | 48.33 | 17.11 (Mid) | [Original results](#-benchmark-results) |
+| 7 | CMNeXt | 37.90 | 47.49 | 16.37 (Mid) | [Original results](#-benchmark-results) |
+| 8 | GeminiFusion | 37.07 | 42.41 | 4.14 (Mid) | [Original results](#-benchmark-results) |
+
+The original rows use average EMM and RMM (*r* = 0.50). For later papers, we use the reported EMM and RMM scores, choosing Avg over expected mIoU when both are available. The cited tables do not specify every RMM ratio or NM severity. We omit their overall means because they average different metrics.
+
+[robustseg]: https://openaccess.thecvf.com/content/CVPR2026/html/Tan_Towards_Robust_Multi-Modal_Semantic_Segmentation_with_Teacher-Student_Framework_and_Hybrid_CVPR_2026_paper.html
+[equiseg]: https://arxiv.org/html/2509.24505
+
 ## 📈 Benchmark Results
+
+The tables below preserve the original MMSS-Bench paper results. See the [leaderboard](#leaderboard) for later work.
 
 All benchmarked models use **MiT-B2** as the backbone on the **DELIVER** validation set. **Bold** indicates the best result in each column.
 
@@ -287,6 +310,8 @@ The following papers report results under all three MMSS-Bench scenarios (EMM, R
 
 - **RobustSeg** (Tan et al., CVPR 2026): [Towards Robust Multi-Modal Semantic Segmentation with Teacher-Student Framework and Hybrid Prototype Distillation](https://openaccess.thecvf.com/content/CVPR2026/html/Tan_Towards_Robust_Multi-Modal_Semantic_Segmentation_with_Teacher-Student_Framework_and_Hybrid_CVPR_2026_paper.html). Table 1 covers DeLiVER, MUSES, and MCubeS. See also the [RMMSS preprint](https://arxiv.org/abs/2505.12861v2).
 - **EQUISeg** (Tan et al., arXiv 2025): [Robust Multimodal Semantic Segmentation with Balanced Modality Contributions](https://arxiv.org/html/2509.24505). Table 1 reports average and expected mIoU for EMM and RMM, plus results at two noise levels, on DeLiVER and MUSES.
+
+[ReCoLaF (IEEE IV 2026)](https://hal.science/hal-05562018) cites MMSS-Bench for zero-filling missing sensor inputs on DeLiVER and MUSES. We do not rank it because we could not verify an equivalent EMM average.
 
 ## 📚 Citation
 
