@@ -28,7 +28,7 @@ This work provides the first dedicated benchmark for MMSS robustness, offering n
 
 ## News
 
-- 🚩 **2026/12/25** **Major Release (Out-of-the-Box Standalone Benchmark)**: Fully integrated the [DELIVER](https://github.com/jamycheung/DELIVER) framework (`semseg/`) directly into this repository — no external repo cloning or manual file replacement required! Added a unified CLI (`tools/evaluate.py`), modular robustness engine (`mmss_bench/`), deterministic seeding, multi-GPU DDP evaluation, and automatic Markdown/CSV/JSON report exports.
+- 🚩 **2026/12/25** Long time no see! We have updated this repository into an **out-of-the-box standalone benchmark** by fully integrating the [DELIVER](https://github.com/jamycheung/DELIVER) framework (`semseg/`) — no external repo cloning or manual file replacement required! We also added a unified CLI (`tools/evaluate.py`), modular robustness engine (`mmss_bench/`), deterministic seeding, multi-GPU DDP evaluation, and automatic Markdown/CSV/JSON report exports.
 - 🚩 **2025/6/16** Our paper won the **Best Paper Award** (Top 1 paper) at CVPR 2025 Workshop: TMM-OpenWorld!
 - 🚩 **2025/4/9** Our paper was selected as **Oral** (Top 6 papers)!
 - 🚩 **2025/4/3** Our paper was accepted by CVPR 2025 Workshop: TMM-OpenWorld!
