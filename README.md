@@ -55,25 +55,30 @@
 
 ## 📖 Overview
 
+<table>
+<tr>
+<td width="63%" valign="top">
+
 Multi-modal semantic segmentation (MMSS) overcomes the limitations of single-modality perception by fusing complementary sensor signals. However, real-world deployment faces severe sensor degradation, missing modalities, and noise.
 
-**MMSS-Bench** provides a standardized benchmark to evaluate MMSS robustness across three failure scenarios:
+**MMSS-Bench** provides a standardized benchmark to evaluate MMSS robustness across three sensor-failure scenarios:
 
-| Scenario | Abbreviation | Description | Metrics |
-| :--- | :---: | :--- | :--- |
-| **Entire-Missing Modality** | `EMM` | Complete dropout of one or more sensor modalities across all $2^N - 1$ non-empty combinations | $\text{mIoU}^{\text{Avg}}_{\text{EMM}}$, $\text{mIoU}^{\text{E}}_{\text{EMM}}(p)$ |
-| **Random-Missing Modality** | `RMM` | Random pixel-level dropout at ratios $r \in \{0.75, 0.50, 0.25\}$ across missing combinations | $\text{mIoU}^{\text{Avg}}_{\text{RMM}}$, $\text{mIoU}^{\text{E}}_{\text{RMM}}(p)$ |
-| **Noisy Modality** | `NM` | Salt-and-pepper noise (all modalities) + Gaussian noise (non-event modalities) at `low` / `mid` / `high` levels | $\text{mIoU}_{\text{NM}}$ |
+- **Entire-Missing Modality (`EMM`)**: Complete dropout of one or more sensor modalities across all 2<sup>N</sup> &minus; 1 non-empty combinations, measured by **mIoU<sup>Avg</sup><sub>EMM</sub>** and **mIoU<sup>E</sup><sub>EMM</sub>**.
+- **Random-Missing Modality (`RMM`)**: Random pixel-level dropout at ratios *r* &isin; {0.75, 0.50, 0.25} across missing combinations, measured by **mIoU<sup>Avg</sup><sub>RMM</sub>** and **mIoU<sup>E</sup><sub>RMM</sub>**.
+- **Noisy Modality (`NM`)**: Salt-and-pepper noise on all modalities plus Gaussian noise on non-event modalities at `low` / `mid` / `high` levels, measured by **mIoU<sub>NM</sub>**.
 
-We model modality failure probabilistically under two conditions: (1) **uniform probability** across damaged combinations ($\text{mIoU}^{\text{Avg}}$), and (2) **independent Bernoulli failure** per modality with probability $p$ ($\text{mIoU}^{\text{E}}$).
+Modality failure is modeled probabilistically under two conditions:
+1. **Uniform probability** across all damaged combinations (**mIoU<sup>Avg</sup>**).
+2. **Independent Bernoulli failure** per modality with failure probability *p* (**mIoU<sup>E</sup>**).
 
-<details>
-<summary><b>📊 Evolution of Multi-Modal Semantic Segmentation Methods</b></summary>
-<br>
-<p align="center">
-  <img src="Works.png" alt="History of MMSS Methods" width="460">
-</p>
-</details>
+</td>
+<td width="37%" align="center" valign="middle">
+  <img src="Works.png" alt="History of MMSS Methods" width="100%">
+  <br>
+  <sub><i>Evolution of MMSS methods.</i></sub>
+</td>
+</tr>
+</table>
 
 ## 🚀 Quick Start
 
@@ -204,7 +209,7 @@ All benchmarked models use **MiT-B2** as the backbone on the **DELIVER** validat
 
 ### Entire-Missing Modality (EMM)
 
-| Model | $\text{mIoU}^{\text{Avg}}_{\text{EMM}}$ | $\text{mIoU}^{\text{E}}_{\text{EMM}}$ ($p=0.2$) | $\text{mIoU}^{\text{E}}_{\text{EMM}}$ ($p=0.1$) | $\text{mIoU}^{\text{E}}_{\text{EMM}}$ ($p=0.05$) |
+| Model | mIoU<sup>Avg</sup><sub>EMM</sub> | mIoU<sup>E</sup><sub>EMM</sub> (*p* = 0.2) | mIoU<sup>E</sup><sub>EMM</sub> (*p* = 0.1) | mIoU<sup>E</sup><sub>EMM</sub> (*p* = 0.05) |
 | :--- | :---: | :---: | :---: | :---: |
 | CMNeXt | 37.90 | 54.46 | 60.41 | 63.38 |
 | GeminiFusion | 37.07 | 54.33 | 60.62 | 63.77 |
@@ -214,7 +219,7 @@ All benchmarked models use **MiT-B2** as the backbone on the **DELIVER** validat
 
 ### Random-Missing Modality (RMM)
 
-| Ratio $r$ | Model | $\text{mIoU}^{\text{Avg}}_{\text{RMM}}$ | $\text{mIoU}^{\text{E}}_{\text{RMM}}$ ($p=0.2$) | $\text{mIoU}^{\text{E}}_{\text{RMM}}$ ($p=0.1$) | $\text{mIoU}^{\text{E}}_{\text{RMM}}$ ($p=0.05$) |
+| Ratio *r* | Model | mIoU<sup>Avg</sup><sub>RMM</sub> | mIoU<sup>E</sup><sub>RMM</sub> (*p* = 0.2) | mIoU<sup>E</sup><sub>RMM</sub> (*p* = 0.1) | mIoU<sup>E</sup><sub>RMM</sub> (*p* = 0.05) |
 | :---: | :--- | :---: | :---: | :---: | :---: |
 | **0.75** | CMNeXt | 42.17 | 56.66 | 61.60 | 63.99 |
 | **0.75** | GeminiFusion | 39.78 | 55.88 | 61.47 | 64.22 |
