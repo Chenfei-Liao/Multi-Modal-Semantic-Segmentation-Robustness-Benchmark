@@ -10,3 +10,4 @@ Pillow>=9.0.0
 scipy>=1.8.0
 opencv-python>=4.6.0
 matplotlib>=3.5.0
+gdown>=5.2.0

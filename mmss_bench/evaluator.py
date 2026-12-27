@@ -7,13 +7,15 @@ import math
 import os
 import random
 import time
-from dataclasses import dataclass, field
+import statistics
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
 from .metrics_summary import compute_emm_rmm_summary, format_combination_key
 from .perturbations import (
+    NM_PRESETS,
     apply_emm,
     apply_nm,
     apply_rmm,
@@ -208,6 +210,29 @@ class EvalOptions:
     sliding: bool = False
     gaussian_exclude: List[str] = field(default_factory=lambda: ["E"])
     show_progress: bool = True
+    nm_seeds: Optional[List[int]] = None
+    noise_scope: str = "sample"
+
+
+def summarize_nm_runs(runs):
+    """Average per-seed metrics, not confusion matrices; preserve individual scores."""
+    summary = {}
+    for level, first in next(iter(runs.values())).items():
+        metrics = ("miou", "mf1", "macc")
+        scores = {str(seed): {k: run[level][k] for k in metrics} for seed, run in runs.items()}
+        classes = []
+        for idx, item in enumerate(first["per_class"]):
+            row = {"class": item["class"]}
+            for key in ("iou", "f1", "acc"):
+                row[key] = statistics.mean(r[level]["per_class"][idx][key] for r in runs.values())
+            classes.append(row)
+        summary[level] = {
+            "density": first["density"], "std": first["std"],
+            **{k: statistics.mean(v[k] for v in scores.values()) for k in metrics},
+            "sample_std": {k: statistics.stdev(v[k] for v in scores.values()) for k in metrics},
+            "by_seed": scores, "per_class": classes,
+        }
+    return summary
 
 
 class RobustnessEvaluator:
@@ -253,6 +278,8 @@ class RobustnessEvaluator:
         metrics = Metrics(self.num_classes, self.ignore_label, self.device)
 
         iterator = self.dataloader
+        if not opts.show_progress and self.dist_info.is_main:
+            print(f"[MMSS-Bench] {desc}", flush=True)
         if opts.show_progress and self.dist_info.is_main:
             iterator = tqdm(self.dataloader, desc=desc, leave=False)
 
@@ -404,11 +431,32 @@ class RobustnessEvaluator:
 
     def evaluate_nm(self, options: Optional[EvalOptions] = None) -> Dict[str, Any]:
         opts = options or EvalOptions()
+        if opts.nm_seeds is not None:
+            if len(set(opts.nm_seeds)) != len(opts.nm_seeds) or len(opts.nm_seeds) < 2:
+                raise ValueError("Provide at least two distinct NM seeds without duplicates")
+            runs = {}
+            for seed in opts.nm_seeds:
+                set_reproducible_seed(seed, deterministic=opts.deterministic)
+                runs[seed] = self.evaluate_nm(replace(opts, seed=seed, nm_seeds=None))
+                if self.dist_info.is_main:
+                    scores = {k: v["miou"] for k, v in runs[seed].items()}
+                    print(f"NM seed={seed}: {scores}", flush=True)
+            return summarize_nm_runs(runs)
         nm_results: Dict[str, Any] = {}
 
         for level_idx, raw_level in enumerate(opts.nm_levels):
             level_name, density, std = resolve_nm_level(raw_level)
+            generator = None
+            if opts.noise_scope == "sample":
+                import torch
+
+                # A dedicated stream per level survives batch boundaries and is
+                # independent of DataLoader worker creation and level selection.
+                level_idx = list(NM_PRESETS).index(level_name)
+                generator = torch.Generator(device="cpu")
             level_base_seed = opts.seed + 500_000 + level_idx * 100_000
+            if generator is not None:
+                generator.manual_seed(level_base_seed + self.dist_info.rank * 1_000_003)
 
             def _perturb(images, offset, _d=density, _s=std, _base=level_base_seed):
                 return apply_nm(
@@ -417,7 +465,9 @@ class RobustnessEvaluator:
                     density=_d,
                     std=_s,
                     gaussian_exclude=opts.gaussian_exclude,
-                    seed=_base + offset,
+                    seed=_base + offset if generator is None else None,
+                    noise_scope=opts.noise_scope,
+                    generator=generator,
                 )
 
             res = self._run_pass(
@@ -476,6 +526,11 @@ class RobustnessEvaluator:
             "world_size": self.dist_info.world_size,
             "modes": requested,
         }
+        if "nm" in requested:
+            report_meta["noise_scope"] = options.noise_scope
+            report_meta["gaussian_exclude"] = list(options.gaussian_exclude)
+        if options.nm_seeds and "nm" in requested:
+            report_meta["nm_seeds"] = options.nm_seeds
         if metadata:
             report_meta.update(metadata)
 

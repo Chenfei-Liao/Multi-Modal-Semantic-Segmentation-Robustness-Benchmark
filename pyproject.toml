@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mmss-bench"
-version = "1.0.0"
+version = "1.1.0"
 description = "Benchmarking Multi-modal Semantic Segmentation under Sensor Failures: Missing and Noisy Modality Robustness"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -21,6 +21,10 @@ dependencies = [
     "tabulate>=0.8.10",
     "einops>=0.6.0",
     "Pillow>=9.0.0",
+    "gdown>=5.2.0",
+    "opencv-python>=4.6.0",
+    "scipy>=1.8.0",
+    "matplotlib>=3.5.0",
 ]
 
 [project.scripts]
@@ -28,3 +32,9 @@ mmss-bench = "mmss_bench.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["mmss_bench*", "semseg*"]
+
+[tool.setuptools.package-data]
+"semseg.models.backbones" = ["LICENSE-SegFormer.txt"]
+
+[tool.setuptools.data-files]
+"share/mmss-bench/configs" = ["configs/deliver_rgbdel.yaml"]

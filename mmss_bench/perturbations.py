@@ -137,6 +137,7 @@ def add_salt_and_pepper_noise(
     image,
     density: float = 0.05,
     seed: Optional[int] = None,
+    *, generator=None,
 ):
     """Add salt-and-pepper noise to a tensor using PyTorch-version-safe tuple indexing."""
     import torch
@@ -149,18 +150,19 @@ def add_salt_and_pepper_noise(
     num_salt = int(math.ceil(density * total_elems * 0.5))
     num_pepper = int(math.ceil(density * total_elems * 0.5))
 
-    gen = _make_generator(image.device, seed)
+    gen = generator if generator is not None else _make_generator(image.device, seed)
+    draw_device = gen.device if gen is not None else image.device
     max_val = image.max()
     min_val = image.min()
 
     salt_coords = tuple(
-        torch.randint(0, dim_size, (num_salt,), device=image.device, generator=gen)
+        torch.randint(0, dim_size, (num_salt,), device=draw_device, generator=gen)
         for dim_size in image.shape
     )
     noisy_image[salt_coords] = max_val
 
     pepper_coords = tuple(
-        torch.randint(0, dim_size, (num_pepper,), device=image.device, generator=gen)
+        torch.randint(0, dim_size, (num_pepper,), device=draw_device, generator=gen)
         for dim_size in image.shape
     )
     noisy_image[pepper_coords] = min_val
@@ -191,6 +193,9 @@ def apply_nm(
     std: float = 0.1,
     gaussian_exclude: Sequence[str] = ("E", "event"),
     seed: Optional[int] = None,
+    *,
+    noise_scope: str = "sample",
+    generator=None,
 ):
     """Apply Noisy Modality (NM) perturbation.
 
@@ -199,6 +204,26 @@ def apply_nm(
     - Gaussian noise is injected into non-event modalities (RGB, D, L by default).
     """
     exclude_norm = {normalize_modality_name(m) for m in gaussian_exclude}
+    if noise_scope == "sample":
+        import torch
+
+        if generator is None:
+            generator = _make_generator("cpu", seed) or torch.default_generator
+        # Match the 2025 CPU draw order for one image: all S&P draws first,
+        # then Gaussian draws. Keep the singleton batch axis in coordinate draws.
+        outputs = [torch.empty_like(x) for x in images]
+        for i in range(images[0].shape[0]):
+            for out, x in zip(outputs, images):
+                out[i:i+1] = add_salt_and_pepper_noise(x[i:i+1], density, generator=generator)
+            for modal, out in zip(modalities, outputs):
+                if normalize_modality_name(modal) not in exclude_norm and std > 0:
+                    noise = torch.randn(out[i:i+1].shape, device="cpu", generator=generator)
+                    out[i:i+1] += (noise * std).to(out.device)
+        return outputs
+    if noise_scope != "batch":
+        raise ValueError(f"Unknown NM noise scope: {noise_scope}")
+
+    # Legacy: extrema and random coordinates span the entire device batch.
     perturbed = []
     for idx, (modal, tensor) in enumerate(zip(modalities, images)):
         sp_seed = None if seed is None else seed + idx * 10007

@@ -87,6 +87,15 @@ def render_markdown_report(report: Mapping[str, Any]) -> str:
 
     if "nm" in scenarios:
         lines.extend(["## NM (Noisy Modality)", ""])
+        if "noise_scope" in report["metadata"]:
+            lines.extend([f"Noise scope: `{report['metadata']['noise_scope']}`", ""])
+        if report["metadata"].get("nm_seeds"):
+            seeds = report["metadata"]["nm_seeds"]
+            lines.append(f"Mean over NM seeds: {seeds} (overrides base seed for NM).")
+            lines.append("")
+            for level, data in scenarios["nm"].items():
+                lines.append(f"- {level} mIoU: {data['miou']:.3f} ± {data['sample_std']['miou']:.3f} (sample SD)")
+            lines.append("")
         summary_rows = []
         for level_name, nm_data in scenarios["nm"].items():
             summary_rows.append(
@@ -208,6 +217,10 @@ def flatten_report_rows(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
                     "macc": nm_data["macc"],
                 }
             )
+            if "by_seed" in nm_data:
+                for seed, scores in nm_data["by_seed"].items():
+                    rows.append({"scenario": "nm", "setting": level_name, "entry": f"seed={seed}", **scores})
+                rows.append({"scenario": "nm", "setting": level_name, "entry": "sample SD", **nm_data["sample_std"]})
             for item in nm_data.get("per_class", []):
                 rows.append(
                     {
@@ -251,6 +264,11 @@ def save_report(
         csv_path = out_dir / f"{prefix}.csv"
         rows = flatten_report_rows(report)
         fieldnames = ["scenario", "setting", "entry", "miou", "mf1", "macc"]
+        if "noise_scope" in report["metadata"]:
+            fieldnames.append("noise_scope")
+            for row in rows:
+                if row["scenario"] == "nm":
+                    row["noise_scope"] = report["metadata"]["noise_scope"]
         with csv_path.open("w", encoding="utf-8", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()

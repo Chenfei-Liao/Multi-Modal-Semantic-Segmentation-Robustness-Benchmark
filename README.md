@@ -48,6 +48,8 @@
 
 ## 🔥 News
 
+- **[2026/12/27]** 💡 Pick a model and go! v1.1 adds GeminiFusion and StitchFusion, verified checkpoint downloads, and optional multi-seed NM reports. See [what changed in NM](#nm-reproducibility) before comparing scores.
+
 - **[2026/12/25]** Long time no see! We updated this repository into an **out-of-the-box standalone benchmark** by fully integrating the [DELIVER](https://github.com/jamycheung/DELIVER) framework (`semseg/`) — no external repo cloning or manual file replacement required! Added a unified CLI (`tools/evaluate.py`), modular robustness engine (`mmss_bench/`), deterministic seeding, multi-GPU DDP evaluation, and automatic Markdown/CSV/JSON report exports. Thanks to Gemini Neon!
 - **[2025/06/16]** 🏆 Our paper won the **Best Paper Award** (Top 1) at CVPR 2025 Workshop: TMM-OpenWorld!
 - **[2025/04/09]** 🎉 Selected as an **Oral** presentation (Top 6 papers)!
@@ -80,6 +82,10 @@ Modality failure is modeled probabilistically under two conditions:
 </td>
 </tr>
 </table>
+
+## Model availability
+
+**MAGIC and MAGIC++** were not open source at the time of our study. We contacted the authors directly, and they ran the evaluations for us. We report their results for comparison only; we cannot distribute their implementations or checkpoints here.
 
 ## 🚀 Quick Start
 
@@ -115,12 +121,51 @@ data/DELIVER/
 
 ### 3. Run Evaluation
 
+For **DELIVER RGB + Depth + Event + LiDAR** evaluation, select `CMNeXt`, `GeminiFusion` or `StitchFusion` with `--model-name`. No external source checkout or encoder initialization is required. With an explicit model selection and no `--model-path`, we download the official B2 checkpoint on first use, verify SHA-256 and cache it in `output/DELIVER/`. Pass `--model-path` for offline or custom weights. The new adapters are for evaluation, not training.
+
+```bash
+python tools/evaluate.py --model-name GeminiFusion --mode clean nm
+python tools/evaluate.py --model-name StitchFusion --mode clean nm
+
+# Repeat only NM. Reports include means, sample SD, and individual scores (JSON/CSV).
+python tools/evaluate.py --model-name CMNeXt --mode nm \
+  --nm-seeds 3407 42 123 2024 2025 2026 1234 5678 8888 9999
+```
+
+> 💡 **Why ten seeds?** This optional run lets you report the mean and sample standard deviation for a more rigorous comparison. In our ten-seed DELIVER experiments with batch-level noise (batch size 4), seed choice had little effect: the sample standard deviation was below 0.06 mIoU percentage points for all three models and all three noise levels.
+
+#### NM reproducibility
+
+> 💡 **One seed is enough to get started.** The default is `--seed 3407`. For our DELIVER checks we used 1024×1024, batch size 4, one GPU and the full validation split. A multi-seed mean is a separate estimate, not a replacement for the published score.
+
+**Per-image noise, batched inference.** By default (`--noise-scope sample`), v1.1 applies noise independently to each image. Salt and pepper use the minimum and maximum of that image within each modality, so other images in the batch cannot change those values. Gaussian noise skips the event modality. The model still processes images in batches for efficiency.
+
+Each noise level and rank uses a separate CPU random stream. With sample order, resolution and world size fixed, changing the batch size preserves the noise draws. Reports record the noise scope. The [Leaderboard](#leaderboard) retains the published scores; reruns may differ slightly.
+
+<details>
+<summary>Reproduce the v1.0 standalone NM evaluation</summary>
+
+Use `--noise-scope batch` for the previous standalone implementation, including the ten-seed experiment above. It draws noise on the input device and uses extrema across the batch. Keep the batch size, world size and noise-level order fixed.
+
+```bash
+# Replay the previous standalone NM protocol
+python tools/evaluate.py --model-name CMNeXt --mode nm --noise-scope batch
+```
+
+</details>
+
+Sources and licenses:
+
+- [CMNeXt weights](https://huggingface.co/InSAI-Lab/CMNeXt/tree/main/DELIVER).
+- [GeminiFusion DeLiVER](https://github.com/JiaDingCN/GeminiFusion/tree/5a3a7237d1b3698cdd80b142e3d0b92395c71346) ([weights](https://github.com/JiaDingCN/GeminiFusion/releases/tag/DeLiVER_V2)): adapted the B2 ensemble for inference without timm or fvcore. The DeLiVER branch includes Apache-2.0; the [SegFormer-derived backbone](semseg/models/backbones/geminifusion_backbone.py) is subject to the [NVIDIA Source Code License](semseg/models/backbones/LICENSE-SegFormer.txt), **non-commercial research/evaluation only**.
+- [StitchFusion](https://github.com/LiBingyu01/StitchFusion/tree/f04ecb75bd7391a047de47f5d3566bf249e2fdd7) ([weights](https://drive.google.com/drive/folders/1jfEMb7ZNaJyTGwbzE3EUpY9cdrae1EMs)): Apache-2.0. Adapted the RGBDEL variant from `stitchfusion_with_tips_you_can_copy.py` with shared MiT layers, pairwise adapters in stages 3–4 and sum fusion.
+
 Evaluate **EMM**, **RMM**, and **NM** in a single command with automatic **Markdown / CSV / JSON** report generation:
 
 ```bash
 python tools/evaluate.py \
   --cfg configs/deliver_rgbdel.yaml \
-  --model-path output/DELIVER/cmnext_b2_deliver_rgbdel.pth \
+  --model-name CMNeXt \
   --data-root data/DELIVER \
   --mode all \
   --seed 3407 \
@@ -149,7 +194,7 @@ python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode nm --nm-levels
 python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode emm --cases cloud fog night rain sun
 
 # Custom modality subset
-python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode all --modals img depth event
+python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode all --modals img depth event --model-path output/DELIVER/cmnext_b2_deliver_rgbde.pth
 ```
 
 #### Multi-GPU DDP Acceleration
@@ -157,12 +202,12 @@ python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode all --modals i
 ```bash
 torchrun --nproc_per_node=4 tools/evaluate.py \
   --cfg configs/deliver_rgbdel.yaml \
-  --model-path output/DELIVER/cmnext_b2_deliver_rgbdel.pth \
+  --model-name CMNeXt \
   --mode all \
   --seed 3407
 ```
 
-DDP is auto-detected under `torchrun` / SLURM, uses `DistributedSampler`, assigns rank- and batch-indexed deterministic perturbation seeds, and synchronizes confusion matrices via `all_reduce`.
+DDP is auto-detected under `torchrun` / SLURM, uses `DistributedSampler`, uses rank-specific random streams, and synchronizes confusion matrices via `all_reduce`.
 
 #### Backward-Compatible Entrypoints
 
@@ -188,7 +233,7 @@ python val_mm_NM.py  --cfg configs/deliver_rgbdel.yaml --nm-levels low
 │   ├── evaluator.py        # Unified RobustnessEvaluator with DDP & seeding
 │   ├── reporting.py        # Markdown, CSV, and JSON report exporters
 │   └── cli.py              # Unified CLI parser and runner
-├── semseg/                 # Embedded DELIVER datasets, models (CMX/CMNeXt), and metrics
+├── semseg/                 # Embedded DELIVER datasets, models (CMX/CMNeXt/GeminiFusion/StitchFusion), and metrics
 ├── tools/
 │   ├── evaluate.py         # Recommended unified evaluation CLI
 │   ├── train_mm.py         # Multi-modal training script (from DELIVER)
@@ -208,12 +253,13 @@ python val_mm_NM.py  --cfg configs/deliver_rgbdel.yaml --nm-levels low
 
 **DELIVER validation set** &middot; **MiT-B2** &middot; mIoU (%) &uarr;
 
-Each column ranks our own evaluations independently. EMM and RMM use average mIoU across modality combinations.
+Medals show the top three methods in each column. EMM and RMM scores are averages across modality combinations. Rows are sorted by EMM average.
 
 <table>
   <thead>
     <tr>
-      <th rowspan="2">Rank</th>
+      <th rowspan="2">Method</th>
+      <th rowspan="2">Eval. version</th>
       <th>EMM</th>
       <th colspan="3">RMM &middot; Missing ratio</th>
       <th colspan="3">NM &middot; Noise level</th>
@@ -226,57 +272,66 @@ Each column ranks our own evaluations independently. EMM and RMM use average mIo
   </thead>
   <tbody>
     <tr>
-      <th align="center">🥇</th>
-      <td align="center"><strong>MAGIC<br>44.97</strong></td>
-      <td align="center"><strong>MAGIC++<br>53.92</strong></td>
-      <td align="center"><strong>MAGIC++<br>49.31</strong></td>
-      <td align="center"><strong>MAGIC++<br>47.06</strong></td>
-      <td align="center"><strong>CMNeXt<br>35.23</strong></td>
-      <td align="center"><strong>MAGIC++<br>18.31</strong></td>
-      <td align="center"><strong>StitchFusion<br>9.25</strong></td>
+      <th>MAGIC†</th>
+      <td align="center">Paper (2025)</td>
+      <td align="center"><strong>🥇 44.97</strong></td>
+      <td align="center">51.61</td>
+      <td align="center">🥉 48.19</td>
+      <td align="center">🥈 45.30</td>
+      <td align="center">24.03</td>
+      <td align="center">13.31</td>
+      <td align="center">🥉 3.98</td>
     </tr>
     <tr>
-      <th align="center">🥈</th>
-      <td align="center">MAGIC++<br>44.85</td>
-      <td align="center">CMNeXt<br>53.61</td>
-      <td align="center">StitchFusion<br>48.33</td>
-      <td align="center">MAGIC<br>45.30</td>
-      <td align="center">MAGIC++<br>33.12</td>
-      <td align="center">StitchFusion<br>17.11</td>
-      <td align="center">MAGIC++<br>8.70</td>
+      <th>MAGIC++†</th>
+      <td align="center">Paper (2025)</td>
+      <td align="center">🥈 44.85</td>
+      <td align="center"><strong>🥇 53.92</strong></td>
+      <td align="center"><strong>🥇 49.31</strong></td>
+      <td align="center"><strong>🥇 47.06</strong></td>
+      <td align="center">🥈 33.12</td>
+      <td align="center"><strong>🥇 18.31</strong></td>
+      <td align="center">🥈 8.70</td>
     </tr>
     <tr>
-      <th align="center">🥉</th>
-      <td align="center">StitchFusion<br>41.98</td>
-      <td align="center">StitchFusion<br>53.10</td>
-      <td align="center">MAGIC<br>48.19</td>
-      <td align="center">StitchFusion<br>45.16</td>
-      <td align="center">StitchFusion<br>24.91</td>
-      <td align="center">CMNeXt<br>16.37</td>
-      <td align="center">MAGIC<br>3.98</td>
+      <th>StitchFusion</th>
+      <td align="center">Paper (2025)</td>
+      <td align="center">🥉 41.98</td>
+      <td align="center">🥉 53.10</td>
+      <td align="center">🥈 48.33</td>
+      <td align="center">🥉 45.16</td>
+      <td align="center">🥉 24.91</td>
+      <td align="center">🥈 17.11</td>
+      <td align="center"><strong>🥇 9.25</strong></td>
     </tr>
     <tr>
-      <th align="center">4</th>
-      <td align="center">CMNeXt<br>37.90</td>
-      <td align="center">MAGIC<br>51.61</td>
-      <td align="center">CMNeXt<br>47.49</td>
-      <td align="center">CMNeXt<br>42.17</td>
-      <td align="center">MAGIC<br>24.03</td>
-      <td align="center">MAGIC<br>13.31</td>
-      <td align="center">GeminiFusion<br>3.30</td>
+      <th>CMNeXt</th>
+      <td align="center">Paper (2025)</td>
+      <td align="center">37.90</td>
+      <td align="center">🥈 53.61</td>
+      <td align="center">47.49</td>
+      <td align="center">42.17</td>
+      <td align="center"><strong>🥇 35.23</strong></td>
+      <td align="center">🥉 16.37</td>
+      <td align="center">2.31</td>
     </tr>
     <tr>
-      <th align="center">5</th>
-      <td align="center">GeminiFusion<br>37.07</td>
-      <td align="center">GeminiFusion<br>49.74</td>
-      <td align="center">GeminiFusion<br>42.41</td>
-      <td align="center">GeminiFusion<br>39.78</td>
-      <td align="center">GeminiFusion<br>5.52</td>
-      <td align="center">GeminiFusion<br>4.14</td>
-      <td align="center">CMNeXt<br>2.31</td>
+      <th>GeminiFusion</th>
+      <td align="center">Paper (2025)</td>
+      <td align="center">37.07</td>
+      <td align="center">49.74</td>
+      <td align="center">42.41</td>
+      <td align="center">39.78</td>
+      <td align="center">5.52</td>
+      <td align="center">4.14</td>
+      <td align="center">3.30</td>
     </tr>
   </tbody>
 </table>
+
+> 💡 **Eval. version** identifies the source of the scores. **Paper (2025)** denotes the original published results, not a run of the standalone benchmark. For new evaluations, record the release used (e.g., `v1.1.0`) and note any non-default [NM settings](#nm-reproducibility).
+>
+> † **MAGIC and MAGIC++** were evaluated by their authors at our request. Their code and checkpoints are not publicly available, so we could not rerun them with v1.1.0. We retain their published scores for reference.
 
 ## 📈 Benchmark Results
 
