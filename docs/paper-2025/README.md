@@ -1,8 +1,8 @@
 # CVPRW 2025 · Original benchmark results
 
-[Back to the latest leaderboard](../../README.md#leaderboard) · [Paper](https://arxiv.org/abs/2503.18445)
+[Back to the latest leaderboard](../../README.md#-leaderboard) · [Paper](https://arxiv.org/abs/2503.18445)
 
-All scores below are from the 2025 paper. The authors of MAGIC and MAGIC++ ran their evaluations at our request.
+All scores below are from the 2025 paper.
 
 ## Leaderboard
 
@@ -83,6 +83,8 @@ Medals show the top three methods in each column. EMM and RMM scores are average
     </tr>
   </tbody>
 </table>
+
+> † The authors of MAGIC and MAGIC++ ran these evaluations at our request. The scores are from the original paper, not a v1.1.0 rerun.
 
 ## 📈 Benchmark Results
 

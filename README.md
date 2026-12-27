@@ -32,8 +32,9 @@
   <a href="#-news">News</a> &nbsp;|&nbsp;
   <a href="#-overview">Overview</a> &nbsp;|&nbsp;
   <a href="#-quick-start">Quick Start</a> &nbsp;|&nbsp;
-  <a href="#leaderboard">Leaderboard</a> &nbsp;|&nbsp;
+  <a href="#-leaderboard">Leaderboard</a> &nbsp;|&nbsp;
   <a href="#-benchmark-results">Benchmark Results</a> &nbsp;|&nbsp;
+  <a href="docs/paper-2025/README.md">Paper Results</a> &nbsp;|&nbsp;
   <a href="#-citation">Citation</a>
 </p>
 
@@ -48,9 +49,9 @@
 
 ## 🔥 News
 
-- **[2026/12/27]** 💡 Pick a model and go! v1.1 adds GeminiFusion and StitchFusion, verified checkpoint downloads, and optional multi-seed NM reports. See [what changed in NM](#nm-reproducibility) before comparing scores.
+- **[2026/12/27]** 🚀 MMSS-Bench v1.1.0 adds GeminiFusion and StitchFusion, automatic checkpoint verification, per-image noise and optional multi-seed evaluation. See the [latest results](#-leaderboard) and [reproduction settings](#nm-reproducibility).
+- **[2026/12/25]** MMSS-Bench now includes the [DELIVER](https://github.com/jamycheung/DELIVER) framework, a unified evaluation CLI, distributed evaluation and Markdown, CSV and JSON reports.
 
-- **[2026/12/25]** Long time no see! We updated this repository into an **out-of-the-box standalone benchmark** by fully integrating the [DELIVER](https://github.com/jamycheung/DELIVER) framework (`semseg/`) — no external repo cloning or manual file replacement required! Added a unified CLI (`tools/evaluate.py`), modular robustness engine (`mmss_bench/`), deterministic seeding, multi-GPU DDP evaluation, and automatic Markdown/CSV/JSON report exports. Thanks to Gemini Neon!
 - **[2025/06/16]** 🏆 Our paper won the **Best Paper Award** (Top 1) at CVPR 2025 Workshop: TMM-OpenWorld!
 - **[2025/04/09]** 🎉 Selected as an **Oral** presentation (Top 6 papers)!
 - **[2025/04/03]** Paper accepted to **CVPR 2025 Workshop: TMM-OpenWorld**.
@@ -66,13 +67,11 @@ Multi-modal semantic segmentation (MMSS) overcomes the limitations of single-mod
 
 **MMSS-Bench** provides a standardized benchmark to evaluate MMSS robustness across three sensor-failure scenarios:
 
-- **Entire-Missing Modality (`EMM`)**: Complete dropout of one or more sensor modalities across all 2<sup>N</sup> &minus; 1 non-empty combinations, measured by **mIoU<sup>Avg</sup><sub>EMM</sub>** and **mIoU<sup>E</sup><sub>EMM</sub>**.
-- **Random-Missing Modality (`RMM`)**: Random pixel-level dropout at ratios *r* &isin; {0.75, 0.50, 0.25} across missing combinations, measured by **mIoU<sup>Avg</sup><sub>RMM</sub>** and **mIoU<sup>E</sup><sub>RMM</sub>**.
-- **Noisy Modality (`NM`)**: Salt-and-pepper noise on all modalities plus Gaussian noise on non-event modalities at `low` / `mid` / `high` levels, measured by **mIoU<sub>NM</sub>**.
+- **Entire-Missing Modality (EMM)**: Zero out entire modalities and evaluate all 2<sup>N</sup> &minus; 1 non-empty subsets of available modalities. For four modalities, this includes the full-input baseline and 14 cases with one to three missing modalities.
+- **Random-Missing Modality (RMM)**: Use the same 15 combinations on DELIVER. In each affected modality, independently zero each tensor element, including individual channel values, with probability *r* &isin; {0.75, 0.50, 0.25}.
+- **Noisy Modality (NM)**: Apply salt-and-pepper noise to all modalities and Gaussian noise to non-event modalities. Report mIoU at low, medium and high noise levels.
 
-Modality failure is modeled probabilistically under two conditions:
-1. **Uniform probability** across all damaged combinations (**mIoU<sup>Avg</sup>**).
-2. **Independent Bernoulli failure** per modality with failure probability *p* (**mIoU<sup>E</sup>**).
+For EMM and each RMM ratio, **mIoU<sup>Avg</sup>** gives every evaluated combination equal weight. **mIoU<sup>E</sup>** weights combinations by independent modality failure probability *p*, then normalizes the weights over the evaluated combinations. The all-modalities-failed case is excluded from both metrics.
 
 </td>
 <td width="37%" align="center" valign="middle">
@@ -82,10 +81,6 @@ Modality failure is modeled probabilistically under two conditions:
 </td>
 </tr>
 </table>
-
-## Model availability
-
-**MAGIC and MAGIC++** were not open source at the time of our study. We contacted the authors directly, and they ran the evaluations for us. We report their results for comparison only; we cannot distribute their implementations or checkpoints here.
 
 ## 🚀 Quick Start
 
@@ -106,9 +101,9 @@ pip install -r requirements.txt
 pip install -e . --no-deps
 ```
 
-### 2. Data & Checkpoint Preparation
+### 2. Prepare the dataset
 
-Prepare the [DELIVER](https://github.com/jamycheung/DELIVER) dataset (or KITTI-360 / NYU / MFNet / UrbanLF / MCubeS) and model weights, then either update `configs/deliver_rgbdel.yaml` or pass `--data-root` and `--model-path` directly via CLI:
+Download the [DELIVER dataset](https://github.com/jamycheung/DELIVER) and preserve its directory structure. The default configuration expects the following folders:
 
 ```text
 data/DELIVER/
@@ -119,46 +114,34 @@ data/DELIVER/
 └── semantic/
 ```
 
-### 3. Run Evaluation
+If the dataset is elsewhere, pass `--data-root /path/to/DELIVER` or edit `DATASET.ROOT` in [the DELIVER configuration](configs/deliver_rgbdel.yaml). Validation images should match `img/*/val/*/*.png` under the dataset root.
 
-For **DELIVER RGB + Depth + Event + LiDAR** evaluation, select `CMNeXt`, `GeminiFusion` or `StitchFusion` with `--model-name`. No external source checkout or encoder initialization is required. With an explicit model selection and no `--model-path`, we download the official B2 checkpoint on first use, verify SHA-256 and cache it in `output/DELIVER/`. Pass `--model-path` for offline or custom weights. The new adapters are for evaluation, not training.
+### 3. Run evaluation
+
+Choose one command to evaluate **EMM, RMM and NM** on DELIVER with RGB, depth, event and LiDAR. For these B2 models, specifying `--model-name` without `--model-path` automatically downloads the official checkpoint, verifies its SHA-256 checksum and caches it in `output/DELIVER/`.
 
 ```bash
-python tools/evaluate.py --model-name GeminiFusion --mode clean nm
-python tools/evaluate.py --model-name StitchFusion --mode clean nm
+python tools/evaluate.py --model-name CMNeXt --mode all
+python tools/evaluate.py --model-name GeminiFusion --mode all
+python tools/evaluate.py --model-name StitchFusion --mode all
+```
 
-# Repeat only NM. Reports include means, sample SD, and individual scores (JSON/CSV).
+Reports are saved as Markdown, CSV and JSON in `output/DELIVER/mmss_bench_results/` by default. Use `--output-dir` to change the destination.
+
+> 💡 **Offline or custom weights:** Add `--model-path /path/to/checkpoint.pth` to skip the download. Without `--model-name`, the CLI uses the model and checkpoint path from the configuration unless overridden.
+
+#### NM reproducibility
+
+We evaluated the three open models on all 2,005 DELIVER validation images at 1024 × 1024 with one GPU, batch size 4 and seed 3407. The [leaderboard](#-leaderboard) reports single-seed scores.
+
+Noise is applied independently to each image before batched inference. Within each modality, salt uses the image maximum and pepper uses the minimum. Gaussian noise skips the event modality. Each noise level and rank has a separate CPU random stream. With sample order, resolution and world size fixed, changing the batch size preserves the noise draws.
+
+```bash
 python tools/evaluate.py --model-name CMNeXt --mode nm \
   --nm-seeds 3407 42 123 2024 2025 2026 1234 5678 8888 9999
 ```
 
-> 💡 **Why ten seeds?** This optional run lets you report the mean and sample standard deviation for a more rigorous comparison. In our ten-seed DELIVER experiments with batch-level noise (batch size 4), seed choice had little effect: the sample standard deviation was below 0.06 mIoU percentage points for all three models and all three noise levels.
-
-#### NM reproducibility
-
-> 💡 **Reproducing the v1.1.0 scores** — We evaluated all 2,005 DELIVER validation images at 1024 × 1024 on one GPU with batch size 4 and the default seed of 3407.
-
-Noise is applied independently to each image before batched inference. Salt and pepper use each image’s minimum and maximum within each modality. Gaussian noise skips the event modality.
-
-Each noise level and rank uses a separate CPU random stream. With sample order, resolution and world size fixed, changing the batch size preserves the noise draws.
-
-Sources and licenses:
-
-- [CMNeXt weights](https://huggingface.co/InSAI-Lab/CMNeXt/tree/main/DELIVER).
-- [GeminiFusion DeLiVER](https://github.com/JiaDingCN/GeminiFusion/tree/5a3a7237d1b3698cdd80b142e3d0b92395c71346) ([weights](https://github.com/JiaDingCN/GeminiFusion/releases/tag/DeLiVER_V2)): adapted the B2 ensemble for inference without timm or fvcore. The DeLiVER branch includes Apache-2.0; the [SegFormer-derived backbone](semseg/models/backbones/geminifusion_backbone.py) is subject to the [NVIDIA Source Code License](semseg/models/backbones/LICENSE-SegFormer.txt), **non-commercial research/evaluation only**.
-- [StitchFusion](https://github.com/LiBingyu01/StitchFusion/tree/f04ecb75bd7391a047de47f5d3566bf249e2fdd7) ([weights](https://drive.google.com/drive/folders/1jfEMb7ZNaJyTGwbzE3EUpY9cdrae1EMs)): Apache-2.0. Adapted the RGBDEL variant from `stitchfusion_with_tips_you_can_copy.py` with shared MiT layers, pairwise adapters in stages 3–4 and sum fusion.
-
-Evaluate **EMM**, **RMM**, and **NM** in a single command with automatic **Markdown / CSV / JSON** report generation:
-
-```bash
-python tools/evaluate.py \
-  --cfg configs/deliver_rgbdel.yaml \
-  --model-name CMNeXt \
-  --data-root data/DELIVER \
-  --mode all \
-  --seed 3407 \
-  --output-dir results/cmnext_b2
-```
+> 💡 **Why ten seeds?** This optional run measures how sensitive the scores are to random noise. The JSON and CSV reports include each seed’s scores, the mean and the sample standard deviation for each noise level.
 
 <details>
 <summary><b>⚙️ Advanced Usage: Single Scenarios, Custom Subsets, Multi-GPU DDP & Legacy Scripts</b></summary>
@@ -167,44 +150,43 @@ python tools/evaluate.py \
 
 ```bash
 # Clean baseline only
-python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode clean
+python tools/evaluate.py --model-name CMNeXt --mode clean
 
 # EMM only (with custom Bernoulli failure probabilities p)
-python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode emm --failure-probs 0.2 0.1 0.05
+python tools/evaluate.py --model-name CMNeXt --mode emm --failure-probs 0.2 0.1 0.05
 
 # RMM only (evaluate r = 0.75, 0.5, 0.25 in one run)
-python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode rmm --rmm-ratios 0.75 0.5 0.25 --seed 3407
+python tools/evaluate.py --model-name CMNeXt --mode rmm --rmm-ratios 0.75 0.5 0.25 --seed 3407
 
 # NM only (low / mid / high noise levels)
-python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode nm --nm-levels low mid high
+python tools/evaluate.py --model-name CMNeXt --mode nm --nm-levels low mid high
 
 # Specific DELIVER weather / corner cases
-python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode emm --cases cloud fog night rain sun
+python tools/evaluate.py --model-name CMNeXt --mode emm --cases cloud fog night rain sun
 
-# Custom modality subset
-python tools/evaluate.py --cfg configs/deliver_rgbdel.yaml --mode all --modals img depth event --model-path output/DELIVER/cmnext_b2_deliver_rgbde.pth
+# Custom modality subset (requires a matching three-modality checkpoint)
+python tools/evaluate.py --model-name CMNeXt --mode all --modals img depth event --model-path output/DELIVER/cmnext_b2_deliver_rgbde.pth
 ```
 
 #### Multi-GPU DDP Acceleration
 
 ```bash
 torchrun --nproc_per_node=4 tools/evaluate.py \
-  --cfg configs/deliver_rgbdel.yaml \
   --model-name CMNeXt \
   --mode all \
   --seed 3407
 ```
 
-DDP is auto-detected under `torchrun` / SLURM, uses `DistributedSampler`, uses rank-specific random streams, and synchronizes confusion matrices via `all_reduce`.
+Under `torchrun`, each rank processes a shard with `DistributedSampler` and uses its own random stream. Confusion matrices are combined with `all_reduce`. For direct comparison with the leaderboard, use one GPU: distributed sampling can pad uneven shards with repeated images, and changing the world size changes the noise draws.
 
 #### Backward-Compatible Entrypoints
 
 The original validation scripts remain fully supported and accept all unified CLI flags:
 
 ```bash
-python val_mm_EMM.py --cfg configs/deliver_rgbdel.yaml
-python val_mm_RMM.py --cfg configs/deliver_rgbdel.yaml --rmm-ratios 0.25
-python val_mm_NM.py  --cfg configs/deliver_rgbdel.yaml --nm-levels low
+python val_mm_EMM.py --model-name CMNeXt
+python val_mm_RMM.py --model-name CMNeXt --rmm-ratios 0.25
+python val_mm_NM.py --model-name CMNeXt --nm-levels low
 ```
 
 </details>
@@ -216,6 +198,7 @@ python val_mm_NM.py  --cfg configs/deliver_rgbdel.yaml --nm-levels low
 .
 ├── configs/                # DELIVER / KITTI-360 / NYU / MFNet / MCubeS / UrbanLF configs
 ├── mmss_bench/             # Modular robustness benchmark engine
+│   ├── checkpoints.py      # Official model presets and checkpoint verification
 │   ├── perturbations.py    # EMM, RMM, and NM (S&P + Gaussian) perturbations
 │   ├── metrics_summary.py  # Uniform average & Bernoulli expectation calculators
 │   ├── evaluator.py        # Unified RobustnessEvaluator with DDP & seeding
@@ -237,7 +220,9 @@ python val_mm_NM.py  --cfg configs/deliver_rgbdel.yaml --nm-levels low
 
 </details>
 
-## Leaderboard
+<a name="leaderboard"></a>
+
+## 🏆 Leaderboard
 
 **DELIVER validation set** &middot; **MiT-B2** &middot; mIoU (%) &uarr;
 
@@ -323,7 +308,7 @@ Medals show the top three methods in each column. EMM and RMM scores are average
 
 ## 📈 Benchmark Results
 
-These tables use the same scores as the [Leaderboard](#leaderboard): v1.1.0 for CMNeXt, GeminiFusion and StitchFusion, and published scores for MAGIC and MAGIC++. [View the original paper tables](docs/paper-2025/README.md). **Bold** marks the best score for each setting.
+These tables use the same scores as the [Leaderboard](#-leaderboard): v1.1.0 for CMNeXt, GeminiFusion and StitchFusion, and published scores for MAGIC and MAGIC++. [View the original paper tables](docs/paper-2025/README.md). **Bold** marks the best score for each setting.
 
 <details>
 <summary><b>Entire-Missing Modality (EMM)</b></summary>
@@ -408,6 +393,16 @@ These tables use the same scores as the [Leaderboard](#leaderboard): v1.1.0 for 
 
 </details>
 
+## 📦 Model Availability & Checkpoints
+
+The following B2 checkpoints support four-modality DELIVER evaluation. The GeminiFusion and StitchFusion adapters are for inference only.
+
+- [CMNeXt weights](https://huggingface.co/InSAI-Lab/CMNeXt/tree/main/DELIVER).
+- [GeminiFusion DeLiVER](https://github.com/JiaDingCN/GeminiFusion/tree/5a3a7237d1b3698cdd80b142e3d0b92395c71346) ([weights](https://github.com/JiaDingCN/GeminiFusion/releases/tag/DeLiVER_V2)): adapted the B2 ensemble for inference without timm or fvcore. The DeLiVER branch includes Apache-2.0; the [SegFormer-derived backbone](semseg/models/backbones/geminifusion_backbone.py) is subject to the [NVIDIA Source Code License](semseg/models/backbones/LICENSE-SegFormer.txt), **non-commercial research/evaluation only**.
+- [StitchFusion](https://github.com/LiBingyu01/StitchFusion/tree/f04ecb75bd7391a047de47f5d3566bf249e2fdd7) ([weights](https://drive.google.com/drive/folders/1jfEMb7ZNaJyTGwbzE3EUpY9cdrae1EMs)): Apache-2.0. Adapted the RGBDEL variant from `stitchfusion_with_tips_you_can_copy.py` with shared MiT layers, pairwise adapters in stages 3–4 and sum fusion.
+
+**MAGIC and MAGIC++** were not open source at the time of our study. We contacted the authors directly, and they ran the evaluations for us. We report their results for comparison only; we cannot distribute their implementations or checkpoints here.
+
 ## Works Using MMSS-Bench
 
 The following papers report results under all three MMSS-Bench scenarios (EMM, RMM, and NM):
@@ -428,6 +423,10 @@ If you find this benchmark or paper helpful, please consider citing our work:
   year={2025}
 }
 ```
+
+## 📄 License
+
+MMSS-Bench is released under the [Apache License 2.0](LICENSE). Third-party components retain their own terms. In particular, the [SegFormer-derived GeminiFusion backbone](semseg/models/backbones/geminifusion_backbone.py) is subject to the [NVIDIA Source Code License](semseg/models/backbones/LICENSE-SegFormer.txt) and is restricted to non-commercial research and evaluation. Consult the original providers for dataset and checkpoint terms.
 
 ## 🙏 Contact & Acknowledgements
 
